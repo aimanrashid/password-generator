@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d3557">
+<meta name="description" content="Secure offline password and passphrase generator.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<script>try{const r=document.documentElement,t=localStorage.getItem("pwgen-theme"),a=localStorage.getItem("pwgen-accent");if(t==="light"||t==="dark")r.dataset.theme=t;if(a&&a!=="navy")r.dataset.accent=a}catch(e){}</script>
+<title>Password Generator</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef2f6;--card:#fff;--ink:#14213d;--mute:#5c6b80;--line:#cfd8e3;--acc:#1d3557;--ok:#2a9d8f;--warn:#c8553d;color-scheme:light;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1724;--card:#18243a;--ink:#e6edf5;--mute:#9aa8bb;--line:#2c3c57;--acc:#8ecae6;--ok:#52c7b8;--warn:#f4a261;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1724;--card:#18243a;--ink:#e6edf5;--mute:#9aa8bb;--line:#2c3c57;--acc:#8ecae6;--ok:#52c7b8;--warn:#f4a261;color-scheme:dark}
+:root[data-accent=forest]{--acc:#2d6a4f;--ok:#f4d35e}
+:root[data-accent=ocean]{--acc:#005f73;--ok:#ee9b00}
+:root[data-accent=plum]{--acc:#5a189a;--ok:#ffd166}
+:root[data-accent=ember]{--acc:#9c3d1a;--ok:#ffe066}
+:root[data-accent=rose]{--acc:#9d174d;--ok:#fde68a}
+@media (prefers-color-scheme:dark){
+:root[data-accent=forest]:not([data-theme="light"]){--acc:#95d5b2;--ok:#1b4332}
+:root[data-accent=ocean]:not([data-theme="light"]){--acc:#94d2bd;--ok:#005f73}
+:root[data-accent=plum]:not([data-theme="light"]){--acc:#d0a8ff;--ok:#3c096c}
+:root[data-accent=ember]:not([data-theme="light"]){--acc:#ffb38a;--ok:#6a2511}
+:root[data-accent=rose]:not([data-theme="light"]){--acc:#f9a8d4;--ok:#831843}}
+:root[data-accent=forest][data-theme="dark"]{--acc:#95d5b2;--ok:#1b4332}
+:root[data-accent=ocean][data-theme="dark"]{--acc:#94d2bd;--ok:#005f73}
+:root[data-accent=plum][data-theme="dark"]{--acc:#d0a8ff;--ok:#3c096c}
+:root[data-accent=ember][data-theme="dark"]{--acc:#ffb38a;--ok:#6a2511}
+:root[data-accent=rose][data-theme="dark"]{--acc:#f9a8d4;--ok:#831843}
+*{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Manrope,system-ui,sans-serif}
+main{max-width:520px;margin:0 auto;padding:14px 14px 24px}
+h1{font-size:1.25rem;font-weight:800;margin:0}
+.head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:2px 0 10px}
+.head span{display:flex;gap:6px}
+.theme{padding:6px 8px;background:var(--card);color:var(--ink);border:1.5px solid var(--line);font-weight:500}
+.out{background:var(--acc);color:var(--bg);border-radius:16px;padding:16px}
+.pw{font:500 1.15rem/1.4 "JetBrains Mono",ui-monospace,monospace;word-break:break-all;min-height:3.2em}
+.pw.msg{font:600 .95rem Manrope,sans-serif}
+.more{display:grid;gap:4px;margin-top:10px}
+.more:empty{display:none}
+.more button{background:color-mix(in srgb,var(--bg) 15%,transparent);color:inherit;text-align:left;font:500 .95rem "JetBrains Mono",monospace;word-break:break-all;padding:8px 10px}
+textarea{width:100%;min-height:90px;font:500 .85rem "JetBrains Mono",monospace;padding:9px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.chk{display:flex;gap:8px;align-items:center;font-size:.9rem}
+[hidden]{display:none!important}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--bg);border-radius:10px;padding:3px}
+.seg button{background:transparent;color:var(--ink);padding:8px}
+.seg button[aria-pressed=true]{background:var(--acc);color:var(--bg)}
+.panel p{margin:0}
+#importBox:not([hidden]){display:grid;gap:8px}
+.meter{height:6px;border-radius:3px;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--bg) 40%,transparent);background:color-mix(in srgb,var(--bg) 30%,transparent);margin:10px 0 6px;overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--ok);transition:width .3s,background-color .3s}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+button,select{font:600 .95rem Manrope,sans-serif;border:0;border-radius:10px;padding:10px 14px;cursor:pointer;background:var(--acc);color:var(--bg)}
+button.ghost{background:transparent;color:inherit;border:1.5px solid currentColor;padding:8px 12px}
+button.text{background:transparent;color:var(--acc);padding:6px 8px}
+button.danger{color:var(--warn)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+section{background:var(--card);border-radius:14px;padding:14px;margin-top:10px;display:grid;gap:10px}
+label.t{font-weight:600}
+input[type=text]{width:100%;font:500 1rem "JetBrains Mono",monospace;padding:9px 11px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--acc);margin:0}
+.types{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.type{display:flex;align-items:center;justify-content:center;gap:6px;padding:9px 4px;border:1.5px solid var(--line);border-radius:10px;font:500 .95rem "JetBrains Mono",monospace;cursor:pointer}
+.type:has(input:checked){border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent)}
+.type input{accent-color:var(--acc);margin:0}
+.sym{display:flex;gap:8px}
+.sym select{flex:1;min-width:0;background:var(--bg);color:var(--ink);border:1.5px solid var(--line);font-weight:500}
+.chars{color:var(--mute);font:500 .85rem "JetBrains Mono",monospace;overflow-wrap:anywhere;margin:0}
+.off .sym,.off .chars{opacity:.45}
+.sheet{position:fixed;inset:0;background:rgba(10,20,35,.5);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.sheet[hidden]{display:none}
+.panel{background:var(--card);width:100%;max-width:520px;max-height:85%;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));display:grid;gap:10px}
+.item{display:flex;align-items:center;gap:4px;border-bottom:1px solid var(--line);padding:6px 0}
+.item span{flex:1;min-width:0}
+.item small{display:block;color:var(--mute);font-family:"JetBrains Mono",monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:30;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:12px;font-weight:600;max-width:90vw;transition:opacity .2s,transform .2s}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){.toast,.meter i{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<div class="head"><h1>Password generator <button class="text" id="helpBtn" aria-label="How it works">ⓘ</button></h1>
+  <span><select id="accent" class="theme" aria-label="Color"><option value="navy">Navy</option><option value="ocean">Ocean</option><option value="forest">Forest</option><option value="plum">Plum</option><option value="ember">Ember</option><option value="rose">Rose</option></select>
+  <select id="theme" class="theme" aria-label="Theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></span></div>
+<div class="out">
+  <div class="pw" id="pw" aria-live="polite">—</div>
+  <div class="meter"><i id="bar"></i></div>
+  <div class="row"><span id="ent">Entropy: —</span>
+    <span><button class="ghost" id="show" aria-pressed="false">Show</button> <button class="ghost" id="copy">Copy</button> <button class="ghost" id="gen">New</button></span></div>
+  <button class="text" id="pwned" style="color:inherit;padding:8px 0 0">Check if leaked in a breach</button>
+  <div id="more" class="more"></div>
+</div>
+<section>
+  <div class="seg" role="group" aria-label="Mode"><button id="mPw" aria-pressed="true">Password</button><button id="mPp" aria-pressed="false">Passphrase</button></div>
+  <div class="row"><label class="t" for="len"><span id="lenT">Length</span>: <span id="lenv">24</span></label>
+  <select id="count" class="theme" aria-label="How many passwords"><option value="1">1 password</option><option value="5">5 passwords</option><option value="10">10 passwords</option></select></div>
+  <select id="sepSel" class="theme" aria-label="Word separator" hidden><option value="-">Separator: hyphen</option><option value=" ">Separator: space</option><option value=".">Separator: dot</option><option value="_">Separator: underscore</option></select>
+  <input type="range" id="len" min="4" max="64" value="24">
+  <input type="text" id="exc" placeholder="Exclude characters, e.g. 0OIl1|" aria-label="Exclude characters" autocomplete="off" spellcheck="false">
+</section>
+<section id="symsec">
+  <div class="types">
+    <label class="type"><input type="checkbox" id="cLow" checked>a–z</label>
+    <label class="type"><input type="checkbox" id="cUp" checked>A–Z</label>
+    <label class="type"><input type="checkbox" id="cDig" checked>0–9</label>
+    <label class="type"><input type="checkbox" id="cSym" checked>#!@</label>
+  </div>
+  <div class="sym"><select id="set" aria-label="Symbol set"></select><button id="manage">Manage</button></div>
+  <p class="chars" id="setchars"></p>
+</section>
+</main>
+
+<div class="sheet" id="sheet" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="row"><strong id="sheetTitle">Symbol sets</strong><button class="text" id="close">Done</button></div>
+    <div id="list"></div>
+    <input type="text" id="nName" placeholder="Name, e.g. My bank" aria-label="Set name" autocomplete="off">
+    <input type="text" id="nChars" placeholder="Symbols, e.g. !@#$%" aria-label="Symbols" autocomplete="off" spellcheck="false">
+    <label class="chk"><input type="checkbox" id="nRule">Also remember current length and types</label>
+    <div class="row"><button id="saveBtn">Add set</button><button class="text" id="cancelEdit" hidden>Cancel edit</button></div>
+    <button class="text" id="restore" style="justify-self:start">Restore built-in sets</button>
+    <div class="row"><button class="text" id="exportBtn">Copy backup</button><button class="text" id="importBtn">Import backup</button></div>
+    <div id="importBox" hidden><textarea id="importText" placeholder="Paste a backup here" aria-label="Backup to import"></textarea><button id="importGo">Import sets</button></div>
+  </div>
+</div>
+<div class="sheet" id="help" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <div class="row"><strong id="helpTitle">How it works</strong><button class="text" id="helpClose">Done</button></div>
+    <p>Every character is picked with the browser’s cryptographically secure random source (crypto.getRandomValues), using rejection sampling so no character is more likely than another.</p>
+    <p>Each type you turn on is placed at least once, the rest come from the combined pool, and the result is shuffled. Passphrases pick words at random from a list of 256 words (8 bits per word).</p>
+    <p>Entropy = length × log₂(pool size). It measures how hard the password is to guess even for someone who knows your exact settings. Nothing you generate leaves this device.</p>
+    <button id="runTests">Run self-test</button>
+    <ul id="testOut" style="margin:0;padding-left:1.2em"></ul>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const LOW="abcdefghijklmnopqrstuvwxyz",UP=LOW.toUpperCase(),DIG="0123456789",PUNCT="!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~";
+const SEED=[{name:"pakID",chars:"!@#$%^&*()"},{name:"PEC",chars:"!#$%&@()*+,./-:;=?[]_{|}\\"},{name:"Trenitalia",chars:"!\"#$%&()*+,-./:;=?@[]^_{}~€£"},
+ {name:"BPER Card",chars:")(][!@$&*?_~"},{name:"Europass",chars:PUNCT},{name:"PosteID",chars:"~!@#$%^&*()_-+={}[]\\:;\"'<>,.?/"}];
+const DEF={name:"Default (all punctuation)",chars:""},K="pwgen-sets-v2",TYPES=["cLow","cUp","cDig","cSym"],$=id=>document.getElementById(id);
+const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const symOnly=s=>[...new Set(Array.from(s||"").filter(c=>!/\s/.test(c)&&!(LOW+UP+DIG).includes(c)))].join("");
+const same=(a,b)=>a.toLowerCase()===b.toLowerCase();
+let sets;try{sets=JSON.parse(get(K))}catch(e){}
+if(!Array.isArray(sets)){let old=[];try{old=JSON.parse(get("pwgen-custom"))||[]}catch(e){}
+  sets=SEED.concat(old.map(s=>({name:s.name,chars:symOnly(s.chars)})).filter(s=>s.chars&&!SEED.some(x=>same(x.name,s.name))));}
+let sel=get("pwgen-custom-sel")||DEF.name,editing=null,tt;
+const all=()=>[DEF,...[...sets].sort((a,b)=>a.name.localeCompare(b.name,undefined,{sensitivity:"base"}))];
+const current=()=>all().find(s=>s.name===sel)||DEF;
+const persist=()=>{put(K,JSON.stringify(sets));put("pwgen-custom-sel",sel)};
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),3000)}
+
+function rand(n){const lim=Math.floor(2**32/n)*n,a=new Uint32Array(1);do crypto.getRandomValues(a);while(a[0]>=lim);return a[0]%n}
+const pick=s=>s[rand(s.length)];
+function generate(length,include,exclude,cats){
+  if(!cats.some(Boolean))throw Error("Turn on at least one character type.");
+  const ex=new Set(Array.from(exclude||""));
+  const groups=[LOW,UP,DIG,symOnly(include)||PUNCT].filter((_,k)=>cats[k]).map(c=>[...new Set(Array.from(c).filter(x=>!ex.has(x)))]).filter(g=>g.length);
+  if(!groups.length)throw Error("No characters are left. Remove some excluded characters.");
+  if(length<groups.length)throw Error(`Length must be at least ${groups.length} to cover every type.`);
+  const pool=[...new Set(groups.flat())],out=groups.map(pick);
+  while(out.length<length)out.push(pick(pool));
+  for(let i=out.length-1;i>0;i--){const j=rand(i+1);[out[i],out[j]]=[out[j],out[i]]}
+  return {pw:out.join(""),ent:length*Math.log2(pool.length)};
+}
+
+function fillSelect(){const s=$("set");s.innerHTML="";all().forEach(x=>s.add(new Option(x.name,x.name,false,x.name===sel)));const c=current();$("setchars").textContent=(c.chars||PUNCT)+(c.rule?`   (length ${c.rule.len})`:"")}
+function renderList(){
+  const box=$("list");box.innerHTML="";
+  all().slice(1).forEach(s=>{
+    const d=document.createElement("div");d.className="item";
+    const sp=document.createElement("span");sp.textContent=s.name;const sm=document.createElement("small");sm.textContent=s.chars;sp.append(sm);
+    const e=document.createElement("button");e.className="text";e.textContent="Edit";e.onclick=()=>startEdit(s);
+    const x=document.createElement("button");x.className="text danger";x.textContent="Delete";
+    x.onclick=()=>{if(!x.dataset.armed){x.dataset.armed=1;x.textContent="Confirm";setTimeout(()=>{delete x.dataset.armed;x.textContent="Delete"},3000);return}
+      sets.splice(sets.indexOf(s),1);if(sel===s.name)sel=DEF.name;if(editing===s)resetForm();persist();refresh();toast(`Deleted “${s.name}”`)};
+    d.append(sp,e,x);box.append(d);
+  });
+}
+function startEdit(s){editing=s;$("nName").value=s.name;$("nChars").value=s.chars;$("nRule").checked=!!s.rule;$("saveBtn").textContent="Save changes";$("cancelEdit").hidden=false;$("nName").focus()}
+function resetForm(){editing=null;$("nName").value=$("nChars").value="";$("nRule").checked=false;$("saveBtn").textContent="Add set";$("cancelEdit").hidden=true}
+function refresh(){renderList();fillSelect();run()}
+
+function run(){
+  const cats=TYPES.map(id=>$(id).checked);put("pwgen-cats",JSON.stringify(cats));
+  $("symsec").classList.toggle("off",!cats[3]);$("set").disabled=!cats[3];
+  const one=()=>mode==="pp"?phrase(+$("len").value,$("sepSel").value):generate(+$("len").value,current().chars,$("exc").value,cats);
+  try{const r=one();
+    const bits=Math.round(r.ent),[,lvl,col]=[[128,"Very strong","#1b9e5a"],[60,"Strong","#70c040"],[36,"Fair","#fcbf49"],[28,"Weak","#f77f00"],[0,"Very weak","#d62828"]].find(([m])=>bits>=m);
+    $("bar").style.background=col;
+    $("pw").className="pw";cur=r.pw;batch=Array.from({length:+$("count").value-1},()=>one().pw);paint();$("ent").textContent=`${lvl}: ${bits} bits`;$("bar").style.width=Math.min(100,r.ent/1.6)+"%";
+  }catch(e){cur="";batch=[];$("more").innerHTML="";$("pw").className="pw msg";$("pw").textContent=e.message;$("ent").textContent="Entropy: —";$("bar").style.width="0"}
+}
+
+$("len").oninput=()=>{$("lenv").textContent=$("len").value;lens[mode]=+$("len").value;put("pwgen-lens",JSON.stringify(lens));run()};
+$("exc").oninput=run;$("gen").onclick=run;
+$("set").onchange=()=>{sel=$("set").value;const r=current().rule;if(r){lens.pw=r.len;$("len").value=r.len;$("lenv").textContent=r.len;TYPES.forEach((id,k)=>$(id).checked=r.cats[k])}persist();fillSelect();run()};
+let clr;async function copyText(p){try{await navigator.clipboard.writeText(p);toast("Copied. Clipboard clears in 45 seconds.");clearTimeout(clr);
+  clr=setTimeout(()=>navigator.clipboard.writeText("").catch(()=>{}),45000)}catch(e){toast("Copy failed. Tap Show, then long-press the password.")}}
+$("copy").onclick=()=>cur?copyText(cur):toast("Nothing to copy yet.");
+$("show").onclick=()=>{shown=!shown;$("show").textContent=shown?"Hide":"Show";$("show").setAttribute("aria-pressed",shown);if(cur)paint()};
+$("count").onchange=run;
+$("manage").onclick=()=>{renderList();$("sheet").hidden=false};
+$("close").onclick=()=>{$("sheet").hidden=true;resetForm()};
+$("sheet").onclick=e=>{if(e.target===$("sheet"))$("close").onclick()};
+$("cancelEdit").onclick=resetForm;
+$("saveBtn").onclick=()=>{
+  const name=$("nName").value.trim(),chars=symOnly($("nChars").value);
+  if(!name)return toast("Enter a name for the set.");
+  if(!chars)return toast("Sets hold symbols only. Letters and digits come from the type toggles.");
+  if(same(name,DEF.name)||sets.some(s=>s!==editing&&same(s.name,name)))return toast(`A set named “${name}” already exists.`);
+  const rule=$("nRule").checked?{len:+$("len").value,cats:TYPES.map(id=>$(id).checked)}:null;
+  if(editing){if(sel===editing.name)sel=name;editing.name=name;editing.chars=chars;if(rule)editing.rule=rule;else delete editing.rule;toast(`Updated “${name}”`)}
+  else{sets.push(rule?{name,chars,rule}:{name,chars});toast(`Saved “${name}”`)}
+  persist();resetForm();refresh();
+};
+try{const c=JSON.parse(get("pwgen-cats")||get("pwgen-custom-cats"));if(Array.isArray(c))TYPES.forEach((id,k)=>$(id).checked=c[k]!==false)}catch(e){}
+TYPES.forEach(id=>$(id).onchange=run);
+const applyTheme=t=>{const r=document.documentElement;if(t==="light"||t==="dark")r.dataset.theme=t;else delete r.dataset.theme};
+$("theme").value=get("pwgen-theme")||"system";
+$("theme").onchange=()=>{put("pwgen-theme",$("theme").value);applyTheme($("theme").value)};
+$("accent").value=get("pwgen-accent")||"navy";
+$("accent").onchange=()=>{const a=$("accent").value,r=document.documentElement;put("pwgen-accent",a);if(a==="navy")delete r.dataset.accent;else r.dataset.accent=a};
+$("restore").onclick=()=>{const b=$("restore");
+  if(!b.dataset.armed){b.dataset.armed=1;b.textContent="Tap again to restore";setTimeout(()=>{delete b.dataset.armed;b.textContent="Restore built-in sets"},3000);return}
+  delete b.dataset.armed;b.textContent="Restore built-in sets";
+  SEED.forEach(d=>{const s=sets.find(x=>same(x.name,d.name));if(s){s.name=d.name;s.chars=d.chars}else sets.push({...d})});
+  if(!all().some(s=>s.name===sel))sel=DEF.name;resetForm();persist();refresh();toast("Built-in sets restored")};
+if(!all().some(s=>s.name===sel))sel=DEF.name;
+let cur="",shown=false,batch=[];
+const mask=s=>shown?s:"•".repeat(s.length);
+function paint(){$("pw").textContent=mask(cur);const m=$("more");m.innerHTML="";batch.forEach(p=>{const b=document.createElement("button");b.textContent=mask(p);b.setAttribute("aria-label","Copy this password");b.onclick=()=>copyText(p);m.append(b)})}
+$("exportBtn").onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify({app:"pwgen",v:1,sets}));toast("Backup copied. Paste it into a note or file to keep it.")}catch(e){toast("Copy failed.")}};
+$("importBtn").onclick=()=>{$("importBox").hidden=!$("importBox").hidden};
+$("importGo").onclick=()=>{let d;try{d=JSON.parse($("importText").value)}catch(e){return toast("That isn’t a valid backup.")}
+  const list=Array.isArray(d)?d:d&&d.sets;if(!Array.isArray(list))return toast("That isn’t a valid backup.");
+  let n=0;list.forEach(x=>{if(!x||typeof x.name!=="string")return;const name=x.name.trim(),chars=symOnly(x.chars);if(!name||!chars||same(name,DEF.name))return;
+    const rule=x.rule&&+x.rule.len>=4&&+x.rule.len<=64&&Array.isArray(x.rule.cats)?{len:+x.rule.len,cats:x.rule.cats.slice(0,4).map(Boolean)}:null;
+    const ex=sets.find(s=>same(s.name,name)),o=ex||{};o.name=name;o.chars=chars;if(rule)o.rule=rule;else delete o.rule;if(!ex)sets.push(o);n++});
+  $("importText").value="";$("importBox").hidden=true;persist();refresh();toast(n?`Imported ${n} set${n>1?"s":""}`:"No valid sets found in that backup.")};
+const WORDS=[...new Set("apple arrow badge baker banjo basil beach beard bench berry bison blade blaze bloom board boat bread brick bride brook brush cabin cable camel candy canoe cargo carol cedar chalk charm chess chief chili cider cliff clock cloud clove coach cobra comet coral couch crane creek crown cumin daisy dance delta denim diary dingo diver dove dozen draft dream drift drum eagle earth easel elbow elder ember fable fairy feast fence ferry fiber field flame flask fleet flint flute focus forge fox frost fudge gecko ghost giant glass globe glove goose grain grape gravy guava guide habit hazel heart hedge heron hinge honey horse hotel igloo inlet ivory jelly jewel joker judge juice kayak kettle kiwi knife koala label ladle lake lemon lever lilac linen llama lodge lotus lunar lyric magic mango maple marsh medal melon metal mint moose motor mural music nacho nectar needle nickel noble north novel nutmeg oasis ocean olive onion opera orbit otter oven owl paddle panda paper parade peach pearl pecan pedal penny pepper piano pilot pine pixel pizza plaza plum polka pond poppy prism pulse puppy quail quartz quest quilt radar radio raven razor reef relay ribbon ridge river robin rocket rodeo rose ruby saddle salad salmon salsa sauna scarf scout shark shell shrub silk siren skate sloth snail sonic spark spice spoon squid staff stamp stone storm sugar sunny swamp swan syrup table taco tango tiger toast topaz torch tower trail tulip tundra tuna twig ultra unity valve vapor velvet venus violin viper vivid voice wagon walnut whale yacht".split(" "))];
+function phrase(n,sep){return {pw:Array.from({length:n},()=>pick(WORDS)).join(sep),ent:n*Math.log2(WORDS.length)}}
+let mode=get("pwgen-mode")==="pp"?"pp":"pw",lens={pw:24,pp:8};try{Object.assign(lens,JSON.parse(get("pwgen-lens")))}catch(e){}
+function setMode(m){mode=m;put("pwgen-mode",m);const pp=m==="pp",L=$("len");L.min=pp?3:4;L.max=pp?12:64;L.value=lens[m];$("lenv").textContent=L.value;
+  $("lenT").textContent=pp?"Words":"Length";$("exc").hidden=pp;$("symsec").hidden=pp;$("sepSel").hidden=!pp;
+  $("mPw").setAttribute("aria-pressed",!pp);$("mPp").setAttribute("aria-pressed",pp);run()}
+$("mPw").onclick=()=>setMode("pw");$("mPp").onclick=()=>setMode("pp");$("sepSel").onchange=run;
+function selfTest(){const R=[],A=[1,1,1,1],N=k=>Array.from({length:k}),T=(n,f)=>{try{R.push([n,!!f()])}catch(e){R.push([n,false])}};
+  T("Length is exact and every type appears (500 runs)",()=>N(500).every(()=>{const p=generate(12,"","",A).pw;return p.length===12&&/[a-z]/.test(p)&&/[A-Z]/.test(p)&&/\d/.test(p)&&/[^a-z0-9]/i.test(p)}));
+  T("Excluded characters never appear (500 runs)",()=>N(500).every(()=>!/[aeiou0O1l]/.test(generate(20,"","aeiou0O1l",A).pw)));
+  T("Only the chosen symbol set is used (300 runs)",()=>N(300).every(()=>/^[a-zA-Z0-9!@#]+$/.test(generate(16,"!@#","",A).pw)));
+  T("A single type works (digits only)",()=>/^\d{10}$/.test(generate(10,"","",[0,0,1,0]).pw));
+  T("No type selected is rejected",()=>{try{generate(8,"","",[0,0,0,0]);return false}catch(e){return true}});
+  T("Entropy formula: 10 digits = 33 bits",()=>Math.round(generate(10,"","",[0,0,1,0]).ent)===33);
+  T("Passphrase has the right word count",()=>phrase(6,"-").pw.split("-").length===6);
+  T("Randomness is evenly spread (chi-square, 60,000 draws)",()=>{const c=Array(6).fill(0);for(let i=0;i<60000;i++)c[rand(6)]++;return c.reduce((s,x)=>s+(x-1e4)**2/1e4,0)<20.5});
+  const o=$("testOut");o.innerHTML="";R.forEach(([n,p])=>{const li=document.createElement("li");li.textContent=(p?"✓ ":"✗ ")+n;if(!p)li.style.color="var(--warn)";o.append(li)});
+  toast(`${R.filter(r=>r[1]).length} of ${R.length} tests passed`)}
+$("runTests").onclick=selfTest;
+$("helpBtn").onclick=()=>{$("help").hidden=false};$("helpClose").onclick=()=>{$("help").hidden=true};
+$("help").onclick=e=>{if(e.target===$("help"))$("help").hidden=true};
+$("pwned").onclick=async()=>{if(!cur)return toast("Nothing to check yet.");
+  try{const h=[...new Uint8Array(await crypto.subtle.digest("SHA-1",new TextEncoder().encode(cur)))].map(b=>b.toString(16).padStart(2,"0")).join("").toUpperCase();
+    const res=await fetch("https://api.pwnedpasswords.com/range/"+h.slice(0,5),{headers:{"Add-Padding":"true"}});if(!res.ok)throw 0;
+    const line=(await res.text()).split("\n").find(l=>l.startsWith(h.slice(5)));const n=line?+line.split(":")[1]:0;
+    toast(n?`Found in ${n.toLocaleString()} breaches. Generate a new one.`:"Not found in any known breach.")}catch(e){toast("Couldn’t reach the breach database. Check your connection.")}};
+if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+persist();fillSelect();setMode(mode);
+</script>
+</body>
+</html>
