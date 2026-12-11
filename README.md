@@ -24,7 +24,15 @@ Everything is generated on your device using the browser's cryptographically sec
 Open the app link in Chrome, tap the ⋮ menu, and choose **Install app** (or **Add to Home screen**).
 
 ## Updating
-After changing any file, bump `CACHE` in `sw.js` (e.g. `pwgen-v2`) so installed copies pick up the new version.
+1. Make your changes.
+2. Bump the version number (see below) in both places, keeping them identical:
+   - `CACHE` in `sw.js`, e.g. `pwgen-v1.0.1`
+   - the "Version" line at the end of the How it works panel in `index.html`
+3. Commit, then publish a GitHub Release with a matching tag, e.g. `v1.0.1`.
+
+Version numbers follow semantic versioning: patch (1.0.1) for fixes,
+minor (1.1.0) for new features, major (2.0.0) for breaking changes.
+Installed copies update automatically on their next launch.
 
 ## License
 MIT
