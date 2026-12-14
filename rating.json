@@ -1,1 +1,6 @@
-{"schemaVersion":1,"label":"rating","message":"no ratings yet","color":"lightgrey"}
+{
+  "schemaVersion": 1,
+  "label": "rating",
+  "message": "4/5 (1 ratings)",
+  "color": "brightgreen"
+}
