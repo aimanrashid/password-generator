@@ -45,8 +45,8 @@ Your saved symbol sets stay on your device when the app updates. To be safe, use
 ## Releasing a new version (for developers)
 1. Make your changes.
 2. Bump the version number in both places, keeping them identical:
+   - `VERSION` in `index.html`, e.g. `const VERSION="1.0.1";`
    - `CACHE` in `sw.js`, e.g. `pwgen-v1.0.1`
-   - the "Version" line at the end of the How it works panel in `index.html`
 3. Commit, then publish a GitHub Release with a matching tag, e.g. `v1.0.1`, and attach a zip of the app files.
 
 Version numbers follow semantic versioning: patch (1.0.1) for fixes, minor (1.1.0) for new features, major (2.0.0) for breaking changes.
