@@ -1,12 +1,16 @@
-name: Label feedback
+name: Feedback automation
 on:
   issues:
-    types: [opened]
+    types: [opened, edited, deleted, closed, reopened]
+  workflow_dispatch:
 permissions:
+  contents: write
   issues: write
+concurrency:
+  group: feedback-rating
 jobs:
   label:
-    if: startsWith(github.event.issue.title, 'Feedback:')
+    if: github.event_name == 'issues' && github.event.action == 'opened' && startsWith(github.event.issue.title, 'Feedback:')
     runs-on: ubuntu-latest
     steps:
       - run: gh issue edit "$NUMBER" --add-label feedback --repo "$REPO"
@@ -14,3 +18,26 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           NUMBER: ${{ github.event.issue.number }}
           REPO: ${{ github.repository }}
+  rating:
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.event.issue.title, 'Feedback:')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compute average rating
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          gh issue list --repo "$REPO" --state all --limit 1000 --search "in:title Feedback" --json title > issues.json
+          jq '[.[].title | capture("^Feedback: (?<r>[1-5])/5 stars")? | .r | tonumber]
+            | {n: length, avg: (if length > 0 then add / length else 0 end)}
+            | {schemaVersion: 1, label: "rating",
+               message: (if .n == 0 then "no ratings yet" else "\((.avg * 10 | round) / 10)/5 (\(.n) ratings)" end),
+               color: (if .n == 0 then "lightgrey" elif .avg >= 4 then "brightgreen" elif .avg >= 3 then "yellow" else "orange" end)}' issues.json > rating.json
+          rm issues.json
+      - name: Save rating.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add rating.json
+          git diff --cached --quiet || { git commit -m "Update rating badge" && git push; }
