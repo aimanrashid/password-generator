@@ -86,7 +86,7 @@ input[type=range]{width:100%;accent-color:var(--acc);margin:0}
 </head>
 <body>
 <main>
-<div class="head"><h1>Password generator <button class="text" id="helpBtn" aria-label="How it works">ⓘ</button></h1>
+<div class="head"><h1>Password generator <button class="text" id="helpBtn" aria-label="How it works">ⓘ</button><button class="text" id="fbBtn" aria-label="Rate this app and give feedback">★</button></h1>
   <span><select id="accent" class="theme" aria-label="Color"><option value="navy">Navy</option><option value="ocean">Ocean</option><option value="forest">Forest</option><option value="plum">Plum</option><option value="ember">Ember</option><option value="rose">Rose</option></select>
   <select id="theme" class="theme" aria-label="Theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></span></div>
 <div class="out">
@@ -138,7 +138,21 @@ input[type=range]{width:100%;accent-color:var(--acc);margin:0}
     <p>Entropy = length × log₂(pool size). It measures how hard the password is to guess even for someone who knows your exact settings. Nothing you generate leaves this device.</p>
     <button id="runTests">Run self-test</button>
     <ul id="testOut" style="margin:0;padding-left:1.2em"></ul>
-    <p style="color:var(--mute);font-size:.85rem">Version 1.0.0</p>
+    <p style="color:var(--mute);font-size:.85rem">Version <span id="ver"></span></p>
+  </div>
+</div>
+<div class="sheet" id="fb" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="fbTitle">
+    <div class="row"><strong id="fbTitle">Rate this app</strong><button class="text" id="fbClose">Done</button></div>
+    <div id="stars" role="group" aria-label="Rating"></div>
+    <label class="t" for="fbRec">Would you recommend it to friends?</label>
+    <select id="fbRec" class="theme"><option value="">Choose</option><option>Yes</option><option>Maybe</option><option>No</option></select>
+    <textarea id="fbLike" maxlength="500" style="min-height:64px" placeholder="What do you like?" aria-label="What do you like"></textarea>
+    <textarea id="fbDislike" maxlength="500" style="min-height:64px" placeholder="What don’t you like?" aria-label="What don’t you like"></textarea>
+    <textarea id="fbNext" maxlength="500" style="min-height:64px" placeholder="What would you like to see in the next version?" aria-label="What would you like to see next"></textarea>
+    <p style="color:var(--mute);font-size:.85rem">This opens a public GitHub issue and needs a free GitHub account. Please don’t include passwords or personal details.</p>
+    <button id="fbSend">Send feedback on GitHub</button>
+    <div class="row"><button class="text" id="fbStar">★ Star on GitHub</button><button class="text" id="fbShare">Share with friends</button></div>
   </div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -274,6 +288,20 @@ $("pwned").onclick=async()=>{if(!cur)return toast("Nothing to check yet.");
     const res=await fetch("https://api.pwnedpasswords.com/range/"+h.slice(0,5),{headers:{"Add-Padding":"true"}});if(!res.ok)throw 0;
     const line=(await res.text()).split("\n").find(l=>l.startsWith(h.slice(5)));const n=line?+line.split(":")[1]:0;
     toast(n?`Found in ${n.toLocaleString()} breaches. Generate a new one.`:"Not found in any known breach.")}catch(e){toast("Couldn’t reach the breach database. Check your connection.")}};
+const VERSION="1.1.0";$("ver").textContent=VERSION;
+function repoPath(){const h=location.hostname,p=location.pathname.split("/")[1];return h.endsWith(".github.io")&&p?`${h.split(".")[0]}/${p}`:null}
+let rating=0;const starsEl=$("stars");
+function paintStars(){[...starsEl.children].forEach((b,i)=>{b.textContent=i<rating?"\u2605":"\u2606";b.setAttribute("aria-pressed",i<rating)})}
+for(let i=1;i<=5;i++){const b=document.createElement("button");b.className="text";b.style.fontSize="1.7rem";b.setAttribute("aria-label",i+(i>1?" stars":" star"));b.onclick=()=>{rating=i;paintStars()};starsEl.append(b)}
+paintStars();
+$("fbBtn").onclick=()=>{$("fb").hidden=false};$("fbClose").onclick=()=>{$("fb").hidden=true};
+$("fb").onclick=e=>{if(e.target===$("fb"))$("fb").hidden=true};
+$("fbSend").onclick=()=>{const r=repoPath();if(!r)return toast("Open the web version to send feedback.");if(!rating)return toast("Tap a star rating first.");
+  const v=id=>$(id).value.trim()||"-",body=[`**Rating:** ${"\u2605".repeat(rating)}${"\u2606".repeat(5-rating)} (${rating}/5)`,`**Would recommend to friends:** ${$("fbRec").value||"-"}`,`**Likes:** ${v("fbLike")}`,`**Dislikes:** ${v("fbDislike")}`,`**Wanted in the next version:** ${v("fbNext")}`,`**App version:** ${VERSION}`].join("\n\n");
+  window.open(`https://github.com/${r}/issues/new?title=${encodeURIComponent(`Feedback: ${rating}/5 stars`)}&body=${encodeURIComponent(body)}`,"_blank","noopener")};
+$("fbStar").onclick=()=>{const r=repoPath();if(!r)return toast("Open the web version to star the project.");window.open(`https://github.com/${r}`,"_blank","noopener")};
+$("fbShare").onclick=async()=>{const d={title:"Password Generator",text:"A secure offline password generator.",url:location.href.split("#")[0]};
+  try{if(navigator.share)await navigator.share(d);else{await navigator.clipboard.writeText(d.url);toast("Link copied. Send it to a friend.")}}catch(e){}};
 if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 persist();fillSelect();setMode(mode);
 </script>
