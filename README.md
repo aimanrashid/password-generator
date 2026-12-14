@@ -30,6 +30,10 @@ Everything is generated on your device using the browser's cryptographically sec
 ## Install on Android
 Open the app link in Chrome, tap the ⋮ menu, and choose **Install app** (or **Add to Home screen**).
 
+## Offline copy
+Download `password-generator-v1.0.0.zip`, unzip it, and open `index.html` in a browser (Chrome works best).
+Passwords generate fully offline. The "Install app" option, the offline cache, the breach check and the custom fonts need the web version: https://aimanrashid.github.io/password-generator/
+
 ## Updating
 1. Make your changes.
 2. Bump the version number (see below) in both places, keeping them identical:
