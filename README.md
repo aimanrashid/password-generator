@@ -35,15 +35,20 @@ Download `password-generator-v1.0.0.zip`, unzip it, and open `index.html` in a b
 Passwords generate fully offline. The "Install app" option, the offline cache, the breach check and the custom fonts need the web version: https://aimanrashid.github.io/password-generator/
 
 ## Updating
+The installed app updates itself. When a new version is released, close the app completely and open it again (once or twice) while you're online, and the new version loads. To check which version you have, tap ⓘ in the app and look at the bottom of the How it works panel.
+
+The latest version and its changes are listed under [Releases](https://github.com/aimanrashid/password-generator/releases).
+
+Your saved symbol sets stay on your device when the app updates. To be safe, use **Manage → Copy backup** now and then.
+
+## Releasing a new version (for developers)
 1. Make your changes.
-2. Bump the version number (see below) in both places, keeping them identical:
+2. Bump the version number in both places, keeping them identical:
    - `CACHE` in `sw.js`, e.g. `pwgen-v1.0.1`
    - the "Version" line at the end of the How it works panel in `index.html`
-3. Commit, then publish a GitHub Release with a matching tag, e.g. `v1.0.1`.
+3. Commit, then publish a GitHub Release with a matching tag, e.g. `v1.0.1`, and attach a zip of the app files.
 
-Version numbers follow semantic versioning: patch (1.0.1) for fixes,
-minor (1.1.0) for new features, major (2.0.0) for breaking changes.
-Installed copies update automatically on their next launch.
+Version numbers follow semantic versioning: patch (1.0.1) for fixes, minor (1.1.0) for new features, major (2.0.0) for breaking changes.
 
 ## License
 MIT
