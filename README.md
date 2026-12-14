@@ -6,7 +6,8 @@
 [![Downloads](https://img.shields.io/github/downloads/aimanrashid/password-generator/total)](https://github.com/aimanrashid/password-generator/releases)
 [![License](https://img.shields.io/github/license/aimanrashid/password-generator)](LICENSE)
 [![Last commit](https://img.shields.io/github/last-commit/aimanrashid/password-generator)](https://github.com/aimanrashid/password-generator/commits/main)
-[![Rating](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FYOUR-USERNAME%2FYOUR-REPO%2Fmain%2Frating.json)](https://github.com/aimanrashid/password-generator/issues?q=label%3Afeedback)
+[![Rating](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Faimanrashid%2Fpassword-generator
+%2Fmain%2Frating.json)](https://github.com/aimanrashid/password-generator/issues?q=label%3Afeedback)
 
 A secure, offline password and passphrase generator that installs on Android like a native app.
 
