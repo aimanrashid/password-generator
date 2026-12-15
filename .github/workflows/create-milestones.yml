@@ -1,0 +1,22 @@
+name: Create milestones (one-time)
+on: workflow_dispatch
+permissions:
+  issues: write
+jobs:
+  create:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create milestones
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          mk() {
+            gh api "repos/$REPO/milestones" -f title="$1" -f state="$2" -f description="$3" --silent \
+              && echo "Created $1" || echo "Skipped $1 (already exists?)"
+          }
+          mk "v1.0.0" closed "Initial release: generator, symbol sets, passphrase mode, themes, installable offline app, breach check."
+          mk "v1.1.0" closed "In-app rating and feedback, star and share buttons, automatic average rating badge."
+          mk "v1.1.1" open "Patch: fixes from user feedback."
+          mk "v1.2.0" open "Larger passphrase word list, look-alike toggle, passphrase options, PIN mode, auto-hide, backup as file."
+          mk "v2.0.0" open "Encrypted backups, native Android app, more languages."
