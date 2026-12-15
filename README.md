@@ -24,16 +24,21 @@ A secure, offline password and passphrase generator that installs on Android lik
 - Light, dark and system themes with six accent colors
 - Built-in self-test and a "How it works" explanation
 - Works fully offline once installed
+- Rate the app and send feedback straight from the app (opens a pre-filled GitHub issue)
+
+See the [roadmap](ROADMAP.md) for planned features.
+
+## Feedback and roadmap
+Tap ★ in the app to rate it and share ideas, or open an issue. See the [roadmap](ROADMAP.md) for planned features and the [milestones](https://github.com/aimanrashid/password-generator/milestones) for progress. To report a security problem privately, see the [security policy](SECURITY.md).
 
 ## Privacy
 Everything is generated on your device using the browser's cryptographically secure random source. Nothing is stored online or sent anywhere. The only network request is the optional breach check: it sends just the first 5 characters of the password's SHA-1 hash to Have I Been Pwned, which never sees the password itself.
 
 ## Install on Android
 Open the app link in Chrome, tap the ⋮ menu, and choose **Install app** (or **Add to Home screen**).
-
+ 
 ## Offline copy
-Download `password-generator-v1.0.0.zip`, unzip it, and open `index.html` in a browser (Chrome works best).
-Passwords generate fully offline. The "Install app" option, the offline cache, the breach check and the custom fonts need the web version: https://aimanrashid.github.io/password-generator/
+Download the zip from [Releases](https://github.com/aimanrashid/password-generator/releases), unzip it and open `index.html` in a browser (Chrome works best). Passwords generate fully offline. "Install app", the breach check, the feedback screen and the custom fonts need the web version: https://aimanrashid.github.io/password-generator/.
 
 ## Updating
 The installed app updates itself. When a new version is released, close the app completely and open it again (once or twice) while you're online, and the new version loads. To check which version you have, tap ⓘ in the app and look at the bottom of the How it works panel.
@@ -47,7 +52,7 @@ Your saved symbol sets stay on your device when the app updates. To be safe, use
 2. Bump the version number in both places, keeping them identical:
    - `VERSION` in `index.html`, e.g. `const VERSION="1.0.1";`
    - `CACHE` in `sw.js`, e.g. `pwgen-v1.0.1`
-3. Commit, then publish a GitHub Release with a matching tag, e.g. `v1.0.1`, and attach a zip of the app files.
+3. Tick the finished items in ROADMAP.md, commit, then publish a GitHub Release with a matching tag, e.g. v1.0.1, and attach a zip of the app files.
 
 Version numbers follow semantic versioning: patch (1.0.1) for fixes, minor (1.1.0) for new features, major (2.0.0) for breaking changes.
 
